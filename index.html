@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Homme au Milieu des Infinis</title>
+    <style>
+        /* --- STYLE GLOBAL ET AMBIANCE SCI-FI --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #060713;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* Arrière-plan dynamique */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image:
+                    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- EN-TÊTE --- */
+        header {
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+            background: linear-gradient(to bottom, rgba(6,7,19,1), rgba(6,7,19,0));
+        }
+
+        header h1 {
+            font-size: 24px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        header .subtitle {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* --- ZONE CENTRALE : SPLIT VIEW --- */
+        .main-container {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Séparateur central */
+        .separator {
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            height: 80%;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.2), transparent);
+            z-index: 10;
+        }
+
+        /* Viewports gauche et droite */
+        .viewport {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-label {
+            position: absolute;
+            top: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.7;
+            z-index: 25;
+        }
+        #left-viewport .side-label { left: 40px; color: #00f2fe; text-shadow: 0 0 10px rgba(0,242,254,0.4); }
+        #right-viewport .side-label { right: 40px; color: #ff0844; text-shadow: 0 0 10px rgba(255,8,68,0.4); }
+
+        /* --- OBJETS ET ANIMATIONS 3D (ZOOM FLUIDE ET DÉCALAGE) --- */
+        .object-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 450px;
+            height: 450px;
+            margin-top: -225px;
+            margin-left: -225px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            /* Transition ultra fluide pour l'effet d'échelle et le déplacement (translate) */
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.4, 1),
+            opacity 1.5s ease,
+            filter 1.5s ease;
+            opacity: 0;
+            pointer-events: none;
+            transform-origin: center center;
+        }
+
+        .object-layer img {
+            width: 280px;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+        #left-viewport .object-layer img { border-color: rgba(0, 242, 254, 0.3); }
+        #right-viewport .object-layer img { border-color: rgba(255, 8, 68, 0.3); }
+
+        /* Cartouche Infos : on le cache pour les objets non-actifs */
+        .info-card {
+            margin-top: 25px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Seul l'objet "actif" (au centre) affiche son texte */
+        .object-layer.is-active .info-card {
+            opacity: 1;
+        }
+
+        .object-name {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        .object-value {
+            font-size: 14px;
+            font-family: 'Courier New', Courier, monospace;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+        #left-viewport .object-value { color: #00f2fe; }
+        #right-viewport .object-value { color: #ff0844; }
+
+        /* --- SVG DES ÉLÉMENTS CODÉS --- */
+        .coded-graphic { width: 280px; height: 280px; display: flex; justify-content: center; align-items: center; }
+        .molecule-water { width: 100%; height: 100%; }
+        .nucleus-animation circle { animation: vibrate 0.2s infinite alternate; }
+        @keyframes vibrate { 0% { transform: translate(0, 0); } 100% { transform: translate(1px, -1px); } }
+        .quark-system { animation: rotateQuark 4s linear infinite; }
+        @keyframes rotateQuark { 100% { transform: rotate(360deg); } }
+        .planck-foam { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(0,242,254,0.2) 0%, transparent 70%); position: relative; overflow: hidden; border: 1px dashed rgba(0,242,254,0.3); }
+        .planck-string { position: absolute; width: 100%; height: 100%; border: 2px solid transparent; border-top-color: rgba(0,242,254,0.6); border-radius: 50%; animation: wave 1.2s infinite linear; }
+        @keyframes wave { 0% { transform: scale(0.5) rotate(0deg); opacity: 1; } 100% { transform: scale(1.5) rotate(360deg); opacity: 0; } }
+
+        /* --- BARRE DE GRADUATION --- */
+        .navigation-footer {
+            width: 100%;
+            padding: 20px 60px 40px 60px;
+            background: linear-gradient(to top, rgba(6,7,19,1) 50%, rgba(6,7,19,0));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .graduation-wrapper { position: relative; width: 85%; height: 40px; margin-top: 15px; }
+        .graduation-line { position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, #00f2fe 0%, rgba(255,255,255,0.2) 50%, #ff0844 100%); transform: translateY(-50%); }
+        .graduation-ticks { position: absolute; width: 100%; height: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+        .tick-label { font-size: 11px; font-family: monospace; color: #475569; position: relative; transform: translateX(-50%); }
+        .tick-label::before { content: ''; position: absolute; top: -10px; left: 50%; width: 1px; height: 6px; background-color: #334155; }
+        .tick-label.center-tick { color: #94a3b8; font-weight: bold; }
+        .tick-label.center-tick::before { background-color: #94a3b8; height: 10px; top: -14px; }
+        .cursor { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); transition: left 1.5s cubic-bezier(0.25, 1, 0.4, 1); box-shadow: 0 0 15px currentColor; }
+        #cursor-petit { background-color: #00f2fe; color: rgba(0,242,254,0.8); }
+        #cursor-grand { background-color: #ff0844; color: rgba(255,8,68,0.8); }
+        .controls-hint { font-size: 12px; color: #475569; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>On est plus proche de l'infiniment grand ou de l'infiniment petit ?</h1>
+    <div class="subtitle">Utilise les flèches directionnelles de ton clavier (← et →) pour naviguer</div>
+</header>
+
+<div class="main-container">
+    <div class="separator"></div>
+
+    <div class="viewport" id="left-viewport">
+        <div class="side-label">L'Infiniment Petit</div>
+
+        <div class="object-layer" data-step="0">
+            <img src="assets/abeille.png" alt="Abeille">
+            <div class="info-card">
+                <div class="object-name">Abeille</div>
+                <div class="object-value">1.5 × 10⁻² m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="1">
+            <img src="assets/sel.png" alt="Grain de sel">
+            <div class="info-card">
+                <div class="object-name">Grain de Sel</div>
+                <div class="object-value">3.0 × 10⁻⁴ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="2">
+            <img src="assets/mitochondrie.jpg" alt="Mitochondrie">
+            <div class="info-card">
+                <div class="object-name">Mitochondrie</div>
+                <div class="object-value">1.0 × 10⁻⁶ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="3">
+            <div class="coded-graphic">
+                <svg class="molecule-water" viewBox="0 0 100 100">
+                    <circle cx="50" cy="45" r="16" fill="#ff4d4d" filter="drop-shadow(0 0 8px #ff4d4d)"/>
+                    <circle cx="24" cy="72" r="10" fill="#ffffff" filter="drop-shadow(0 0 6px #fff)"/>
+                    <circle cx="76" cy="72" r="10" fill="#ffffff" filter="drop-shadow(0 0 6px #fff)"/>
+                    <line x1="40" y1="55" x2="28" y2="68" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
+                    <line x1="60" y1="55" x2="72" y2="68" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
+                </svg>
+            </div>
+            <div class="info-card">
+                <div class="object-name">Molécule d'Eau</div>
+                <div class="object-value">2.8 × 10⁻¹⁰ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="4">
+            <div class="coded-graphic">
+                <svg class="nucleus-animation" viewBox="0 0 100 100" width="160" height="160">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(0, 242, 254, 0.1)" stroke-width="2" stroke-dasharray="4 4"/>
+                    <circle cx="46" cy="46" r="8" fill="#ff0844"/>
+                    <circle cx="54" cy="44" r="8" fill="#00f2fe"/>
+                    <circle cx="44" cy="54" r="8" fill="#00f2fe"/>
+                    <circle cx="52" cy="54" r="8" fill="#ff0844"/>
+                    <circle cx="49" cy="49" r="8" fill="#94a3b8"/>
+                </svg>
+            </div>
+            <div class="info-card">
+                <div class="object-name">Noyau Atomique</div>
+                <div class="object-value">1.0 × 10⁻¹⁵ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="5">
+            <div class="coded-graphic">
+                <svg class="quark-system" viewBox="0 0 100 100" width="180" height="180">
+                    <polygon points="50,25 28,65 72,65" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                    <circle cx="50" cy="25" r="6" fill="#a855f7" filter="drop-shadow(0 0 5px #a855f7)"/>
+                    <circle cx="28" cy="65" r="6" fill="#6366f1" filter="drop-shadow(0 0 5px #6366f1)"/>
+                    <circle cx="72" cy="65" r="6" fill="#ec4899" filter="drop-shadow(0 0 5px #ec4899)"/>
+                </svg>
+            </div>
+            <div class="info-card">
+                <div class="object-name">Le Quark</div>
+                <div class="object-value">1.0 × 10⁻¹⁸ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="6">
+            <div class="coded-graphic">
+                <div class="planck-foam">
+                    <div class="planck-string"></div>
+                    <div class="planck-string" style="animation-delay: 0.5s;"></div>
+                    <div class="planck-string" style="animation-delay: 1s;"></div>
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="object-name">Valeur de Planck</div>
+                <div class="object-value">1.6 × 10⁻³⁵ m</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="viewport" id="right-viewport">
+        <div class="side-label">L'Infiniment Grand</div>
+
+        <div class="object-layer" data-step="0">
+            <img src="assets/building.jpg" alt="Building">
+            <div class="info-card">
+                <div class="object-name">Building (Gratte-ciel)</div>
+                <div class="object-value">1.0 × 10² m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="1">
+            <img src="assets/mont-everest.png" alt="Mont Everest">
+            <div class="info-card">
+                <div class="object-name">Mont Everest</div>
+                <div class="object-value">8.8 × 10³ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="2">
+            <img src="assets/terre.png" alt="La Terre">
+            <div class="info-card">
+                <div class="object-name">La Terre</div>
+                <div class="object-value">1.3 × 10⁷ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="3">
+            <img src="assets/aldebarran.jpg" alt="Aldébaran">
+            <div class="info-card">
+                <div class="object-name">Étoile Aldébaran</div>
+                <div class="object-value">6.1 × 10¹⁰ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="4">
+            <img src="assets/ton618png.png" alt="TON 618">
+            <div class="info-card">
+                <div class="object-name">Trou Noir TON 618</div>
+                <div class="object-value">3.9 × 10¹⁴ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="5">
+            <img src="assets/voie-lactee.jpg" alt="Galaxie">
+            <div class="info-card">
+                <div class="object-name">Galaxie (Voie Lactée)</div>
+                <div class="object-value">1.0 × 10²¹ m</div>
+            </div>
+        </div>
+
+        <div class="object-layer" data-step="6">
+            <img src="assets/supermadelavierge.jpg" alt="Univers Observable">
+            <div class="info-card">
+                <div class="object-name">Univers Observable</div>
+                <div class="object-value">8.8 × 10²⁶ m</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="navigation-footer">
+    <div class="controls-hint">
+        <span>Étape Actuelle : <strong id="step-number" style="color: #fff;">1 / 7</strong></span>
+    </div>
+
+    <div class="graduation-wrapper">
+        <div class="graduation-line"></div>
+        <div class="graduation-ticks">
+            <div class="tick-label" style="left: 0%;">10⁻³⁵m</div>
+            <div class="tick-label" style="left: 18%;">10⁻¹⁸m</div>
+            <div class="tick-label" style="left: 35%;">10⁻⁶m</div>
+            <div class="tick-label center-tick" style="left: 50%;">Échelle Humaine</div>
+            <div class="tick-label" style="left: 65%;">10³m</div>
+            <div class="tick-label" style="left: 82%;">10¹⁴m</div>
+            <div class="tick-label" style="left: 100%;">10²⁶m</div>
+        </div>
+        <div class="cursor" id="cursor-petit"></div>
+        <div class="cursor" id="cursor-grand"></div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 0;
+    const totalSteps = 7;
+
+    const positionsPetit = [45, 38, 30, 22, 14, 8, 0];
+    const positionsGrand = [55, 62, 70, 78, 86, 92, 100];
+
+    const layersPetit = document.querySelectorAll('#left-viewport .object-layer');
+    const layersGrand = document.querySelectorAll('#right-viewport .object-layer');
+    const cursorPetit = document.getElementById('cursor-petit');
+    const cursorGrand = document.getElementById('cursor-grand');
+    const stepDisplay = document.getElementById('step-number');
+
+    function updateSystem() {
+        stepDisplay.textContent = `${currentStep + 1} / ${totalSteps}`;
+
+        // LOGIQUE CÔTÉ GAUCHE (ZOOM IN - ON PLONGE DANS LA MATIÈRE)
+        layersPetit.forEach((layer, idx) => {
+            if (idx === currentStep) {
+                layer.classList.add('is-active');
+            } else {
+                layer.classList.remove('is-active');
+            }
+
+            if (idx === currentStep) {
+                // Élément actuel : centré, taille normale
+                layer.style.transform = 'translate(0px, 0px) scale(1)';
+                layer.style.opacity = '1';
+                layer.style.filter = 'blur(0px)';
+                layer.style.zIndex = '10';
+            } else if (idx === currentStep - 1) {
+                // L'élément juste avant : GÉANT et décalé en HAUT À GAUCHE pour faire de la place
+                layer.style.transform = 'translate(-150px, -150px) scale(3.5)';
+                layer.style.opacity = '0.35';
+                layer.style.filter = 'blur(4px)';
+                layer.style.zIndex = '5';
+            } else if (idx < currentStep - 1) {
+                // Éléments encore plus anciens
+                layer.style.transform = 'translate(-300px, -300px) scale(8)';
+                layer.style.opacity = '0';
+            } else {
+                // Éléments futurs : tout petits au centre
+                layer.style.transform = 'translate(0px, 0px) scale(0.1)';
+                layer.style.opacity = '0';
+                layer.style.filter = 'blur(5px)';
+                layer.style.zIndex = '1';
+            }
+        });
+
+        // LOGIQUE CÔTÉ DROIT (ZOOM OUT - ON PREND DU RECUL)
+        layersGrand.forEach((layer, idx) => {
+            if (idx === currentStep) {
+                layer.classList.add('is-active');
+            } else {
+                layer.classList.remove('is-active');
+            }
+
+            if (idx === currentStep) {
+                // Élément actuel : centré, taille normale
+                layer.style.transform = 'translate(0px, 0px) scale(1)';
+                layer.style.opacity = '1';
+                layer.style.filter = 'blur(0px)';
+                layer.style.zIndex = '5';
+            } else if (idx === currentStep - 1) {
+                // L'élément juste avant : MINUSCULE et décalé en BAS À DROITE pour l'échelle
+                layer.style.transform = 'translate(130px, 130px) scale(0.25)';
+                layer.style.opacity = '0.9';
+                layer.style.filter = 'blur(0px)'; // Ultra net
+                layer.style.zIndex = '10'; // Devant le reste
+            } else if (idx < currentStep - 1) {
+                // Éléments encore plus anciens
+                layer.style.transform = 'translate(200px, 200px) scale(0.02)';
+                layer.style.opacity = '0';
+            } else {
+                // Éléments futurs : immenses autour de nous
+                layer.style.transform = 'translate(0px, 0px) scale(5)';
+                layer.style.opacity = '0';
+                layer.style.filter = 'blur(15px)';
+                layer.style.zIndex = '20';
+            }
+        });
+
+        cursorPetit.style.left = `${positionsPetit[currentStep]}%`;
+        cursorGrand.style.left = `${positionsGrand[currentStep]}%`;
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                updateSystem();
+            }
+        } else if (e.key === 'ArrowLeft') {
+            if (currentStep > 0) {
+                currentStep--;
+                updateSystem();
+            }
+        }
+    });
+
+    // Initialisation
+    updateSystem();
+</script>
+</body>
+</html>
